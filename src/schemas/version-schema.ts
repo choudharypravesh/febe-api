@@ -60,6 +60,7 @@ export const Version = {
     settingsId: IdSchema,
     projectId: IdSchema,
     projectName: z.string(),
+    applicationAlias: z.string().trim().min(1).max(100),
     schemaJson: z.string(),
     transformedJson: z
       .record(z.string(), z.any())
@@ -67,6 +68,19 @@ export const Version = {
         message: "transformedJson cannot be an empty object",
       }),
     incrementType: z.union([z.literal('major'), z.literal('minor'), z.literal('patch')]).default('major')
+  }),
+
+  Deploy: z.object({
+    settingsId: IdSchema,
+    projectId: IdSchema,
+    projectName: z.string().trim().min(1).max(100),
+    runtimeVersionId: IdSchema,
+    selectedConfigId: IdSchema,
+    replicas: z.coerce.number().int().min(1).max(100),
+    deploymentModel: z.enum(['rolling', 'recreate']),
+    releaseChannel: z.enum(['lts', 'stable', 'edge']).default('lts'),
+    applicationName: z.string().trim().min(1).max(255).optional(),
+    applicationAlias: z.string().trim().min(1).max(100),
   }),
 
   Update: z.object({
