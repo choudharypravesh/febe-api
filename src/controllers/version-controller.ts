@@ -9,6 +9,19 @@ import { transformSchema } from '../utils/transform-schema';
 import { configurationService } from '../services/configuration-service';
 import { deploymentService } from '../services/deployment-service';
 
+function parseReplicaSize(value: string, id: string) {
+  try {
+    const parsed = JSON.parse(value);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return { id, ...parsed };
+    }
+  } catch {
+    // Plain strings are valid configuration values.
+  }
+
+  return { id, value };
+}
+
 export async function getVersions(req: any, res: Response) {
   // Uses any/Request because query types are validated by middleware
   const data = await versionService.getByQuery(req.query as any);
@@ -76,6 +89,7 @@ export async function publishVersion(req: Request, res: Response) {
     settingsId,
     projectId,
     projectName,
+    applicationAlias,
     schemaJson,
     transformedJson,
     description,
@@ -137,7 +151,7 @@ export async function publishVersion(req: Request, res: Response) {
   }
 
   // 2. Construct payload and publish to external service
-  const domain = createFQDN(projectName, 'us-east-2');
+  const domain = createFQDN(applicationAlias, 'us-east-2');
   const payload = {
     event_type: 'custom_event',
     client_payload: {
@@ -147,6 +161,7 @@ export async function publishVersion(req: Request, res: Response) {
         ID: versionRecordIdToPublish,
         graphID: projectId,
         projectName: projectName,
+        applicationAlias,
         enviromentID: userSettings.environmentId,
         organizationID: userSettings.orgId,
         subOrganizationID: userSettings.subOrgId,
@@ -196,20 +211,28 @@ export async function deployVersion(req: Request, res: Response) {
     replicas,
     deploymentModel,
     applicationName,
+    releaseChannel,
+    applicationAlias,
   } = req.body;
 
   const version = await versionService.getVersionById(versionId);
   const transformedJson = transformSchema(unescapeJson(version.schemaJson || '')) as any;
 
+  const selectedConfiguration = await configurationService.getById(
+    selectedConfigId
+  );
+  if (!selectedConfiguration) {
+    throw new AppError('Deployment configuration not found', 404);
+  }
+
   const config = {
     replicaCount: replicas,
-    replicaSize: {
-      id: selectedConfigId,
-      cpu: '.25VCore',
-      memory: '500 MB memory',
-    },
+    replicaSize: parseReplicaSize(
+      selectedConfiguration.replicaSize,
+      selectedConfigId
+    ),
     deploymentModel: deploymentModel,
-    releaseChannel: 'long-term-support',
+    releaseChannel,
   };
 
   const userSettings = await userSettingService.getByQuery(`ID:${settingsId}`);
@@ -224,11 +247,12 @@ export async function deployVersion(req: Request, res: Response) {
         ID: versionId,
         graphID: projectId,
         projectName: projectName,
+        applicationAlias,
         enviromentID: userSettings.environmentId,
         organizationID: userSettings.orgId,
         subOrganizationID: userSettings.subOrgId || '',
         version: version.name,
-        domain: applicationName,
+        domain: applicationName || applicationAlias,
         tables: transformedJson.tables,
       },
     },

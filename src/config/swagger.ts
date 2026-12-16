@@ -540,12 +540,14 @@ export const swaggerSpec: OpenAPIV3.Document = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['id', 'settingsId', 'projectId', 'projectName', 'schemaJson', 'transformedJson'],
+                required: ['id', 'settingsId', 'projectId', 'projectName', 'applicationAlias', 'schemaJson', 'transformedJson'],
                 properties: {
                   id: uuidRequired('Version ID'),
                   settingsId: uuidRequired('Settings ID'),
                   projectId: uuidRequired('Project ID'),
                   projectName: { type: 'string' },
+                  applicationName: { type: 'string' },
+                  applicationAlias: { type: 'string' },
                   schemaJson: { type: 'string' },
                   transformedJson: { type: 'object', additionalProperties: true },
                   incrementType: {
@@ -570,7 +572,30 @@ export const swaggerSpec: OpenAPIV3.Document = {
           required: true,
           content: {
             'application/json': {
-              schema: { type: 'object', additionalProperties: true },
+              schema: {
+                type: 'object',
+                required: [
+                  'settingsId',
+                  'projectId',
+                  'projectName',
+                  'runtimeVersionId',
+                  'selectedConfigId',
+                  'replicas',
+                  'deploymentModel',
+                  'applicationAlias',
+                ],
+                properties: {
+                  settingsId: uuidRequired('Settings ID'),
+                  projectId: uuidRequired('Project ID'),
+                  projectName: { type: 'string' },
+                  applicationAlias: { type: 'string' },
+                  runtimeVersionId: uuidRequired('Runtime version ID'),
+                  selectedConfigId: uuidRequired('Deployment configuration ID'),
+                  replicas: { type: 'integer', minimum: 1, maximum: 100 },
+                  deploymentModel: { type: 'string', enum: ['rolling', 'recreate'] },
+                  releaseChannel: { type: 'string', enum: ['lts', 'stable', 'edge'] },
+                },
+              },
             },
           },
         },

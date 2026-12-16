@@ -25,7 +25,7 @@ router.post('/save', validate({ body: Version.Create }), saveVersion);
 router.post('/publish', validate({ body: Version.Publish }), publishVersion);
 
 // POST deploy version
-router.post('/deploy', deployVersion);
+router.post('/deploy', validate({ body: Version.Deploy }), deployVersion);
 
 // PUT update version (for status and description changes primarily)
 router.put('/', validate({ body: Version.Update }), updateVersion);
