@@ -77,6 +77,7 @@ export const Version = {
     runtimeVersionId: IdSchema,
     selectedConfigId: IdSchema,
     replicas: z.coerce.number().int().min(1).max(100),
+    replicaMemory: z.enum(['2 GB', '4 GB', '6 GB', '8 GB']).optional(),
     deploymentModel: z.enum(['rolling', 'recreate']),
     releaseChannel: z.enum(['lts', 'stable', 'edge']).default('lts'),
     applicationName: z.string().trim().min(1).max(255).optional(),
