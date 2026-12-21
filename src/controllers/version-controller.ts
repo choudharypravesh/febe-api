@@ -9,11 +9,11 @@ import { transformSchema } from '../utils/transform-schema';
 import { configurationService } from '../services/configuration-service';
 import { deploymentService } from '../services/deployment-service';
 
-function parseReplicaSize(value: string, id: string) {
+function parseReplicaSize(value: string, id: string, memory?: string) {
   try {
     const parsed = JSON.parse(value);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return { id, ...parsed };
+      return { ...parsed, id, memory: memory || parsed.memory };
     }
   } catch {
     // Plain strings are valid configuration values.
@@ -209,6 +209,7 @@ export async function deployVersion(req: Request, res: Response) {
     projectName,
     selectedConfigId,
     replicas,
+    replicaMemory,
     deploymentModel,
     applicationName,
     releaseChannel,
@@ -229,7 +230,8 @@ export async function deployVersion(req: Request, res: Response) {
     replicaCount: replicas,
     replicaSize: parseReplicaSize(
       selectedConfiguration.replicaSize,
-      selectedConfigId
+      selectedConfigId,
+      replicaMemory
     ),
     deploymentModel: deploymentModel,
     releaseChannel,

@@ -592,6 +592,10 @@ export const swaggerSpec: OpenAPIV3.Document = {
                   runtimeVersionId: uuidRequired('Runtime version ID'),
                   selectedConfigId: uuidRequired('Deployment configuration ID'),
                   replicas: { type: 'integer', minimum: 1, maximum: 100 },
+                  replicaMemory: {
+                    type: 'string',
+                    enum: ['2 GB', '4 GB', '6 GB', '8 GB'],
+                  },
                   deploymentModel: { type: 'string', enum: ['rolling', 'recreate'] },
                   releaseChannel: { type: 'string', enum: ['lts', 'stable', 'edge'] },
                 },
