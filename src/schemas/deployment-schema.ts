@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, PaginatedCollection } from './common-schema';
+import { IdSchema, PaginatedCollection, ResourceMetadata } from './common-schema';
 
 export const DeploymentCore = {
   projectId: IdSchema,
@@ -18,6 +18,7 @@ export const Deployment = {
     response: z.object({
       ID: IdSchema,
       ...deploymentRestFields,
+      ...ResourceMetadata,
     }),
   }).transform((raw) => {
     const { ID, ...rest } = raw.response;
@@ -28,6 +29,7 @@ export const Deployment = {
     z.object({
       ID: IdSchema,
       ...deploymentRestFields,
+      ...ResourceMetadata,
     }).transform(({ ID, ...rest }) => ({
       id: ID,
       ...rest,
