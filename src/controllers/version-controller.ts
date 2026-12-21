@@ -13,7 +13,7 @@ function parseReplicaSize(value: string, id: string, memory?: string) {
   try {
     const parsed = JSON.parse(value);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return { ...parsed, id, memory: memory || parsed.memory };
+      return { id, ...parsed, memory: memory || parsed.memory };
     }
   } catch {
     // Plain strings are valid configuration values.
