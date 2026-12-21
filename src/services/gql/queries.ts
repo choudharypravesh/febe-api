@@ -175,10 +175,10 @@ export const GET_PROJECT_WITH_VERSION_SUMMARY = gql`
         versions: findversionByQuery(
           query: "projectId:\${ID}"
           start: "0"
-          rows: "10"
+          rows: "100"
           filterField: ""
           filterQuery: ""
-          sort: ""
+          sort: "createdAt desc"
           advanceField: ""
           advanceQuery: ""
           advance: "true"
@@ -191,6 +191,7 @@ export const GET_PROJECT_WITH_VERSION_SUMMARY = gql`
             domain
             graphQlUrl
             restUrl
+            createdBy
             createdAt
             updatedAt
           }

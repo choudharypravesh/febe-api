@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { logger } from '../utils/logger';
 import { emitDeploymentUpdate, emitPublishUpdate } from '../utils/socket';
 import { versionService } from '../services/version-service';
+import { deploymentService } from '../services/deployment-service';
 
 export async function handleDeploymentWebhook(req: Request, res: Response) {
   const { status, versionId, graphQlUrl, restUrl, environment, message, timestamp } =
@@ -25,8 +26,36 @@ export async function handleDeploymentWebhook(req: Request, res: Response) {
     const version = await versionService.getVersionById(versionId);
 
     // Update the version with status, graphQlUrl and restUrl
-    if(version) {
-      await versionService.update({ id: versionId, projectId: version.id, status, graphQlUrl, restUrl });
+    if (version) {
+      await versionService.update({
+        id: versionId,
+        projectId: version.projectId,
+        name: version.name,
+        status: deploymentStatus,
+        graphQlUrl,
+        restUrl,
+      });
+      const deployments = await deploymentService.getByQuery({
+        rows: 1000,
+        start: 0,
+      });
+      const deployment = deployments.data
+        .filter((item) => item.versionId === versionId)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime()
+        )[0];
+      if (deployment) {
+        await deploymentService.update({
+          ID: deployment.id,
+          projectId: deployment.projectId,
+          versionId: deployment.versionId,
+          deploymentConfigurationId: deployment.deploymentConfigurationId,
+          deployedBy: deployment.deployedBy,
+          status,
+        });
+      }
     }
     
 

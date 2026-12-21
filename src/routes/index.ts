@@ -13,6 +13,7 @@ import { configurationRoutes } from './configuration';
 import { deploymentConfigurationRoutes } from './deployment-configuration';
 import { deploymentRoutes } from './deployment';
 import { webhookRoutes } from './webhook';
+import { accountSettingsRoutes } from './account-settings';
 
 
 router.use('/auth', authRoutes);
@@ -27,6 +28,7 @@ router.use('/configuration', configurationRoutes);
 router.use('/deployment-configuration', deploymentConfigurationRoutes);
 router.use('/deployment', deploymentRoutes);
 router.use('/webhooks', webhookRoutes);
+router.use('/account-settings', accountSettingsRoutes);
 
 router.get('/health', (req, res) => {
   res.send('Health Ok!');
