@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { versionService } from '../services/version-service';
 import { areJsonObjectsEqual, escapeJson, unescapeJson } from '../utils/common';
-import { createFQDN } from '../utils/dns';
 import { userSettingService } from '../services/user-settings-service';
 import { AppError } from '../utils/app-error';
 import { projectService } from '../services/project-service';
@@ -90,6 +89,7 @@ export async function publishVersion(req: Request, res: Response) {
     projectId,
     projectName,
     applicationAlias,
+    domain,
     schemaJson,
     transformedJson,
     description,
@@ -151,7 +151,6 @@ export async function publishVersion(req: Request, res: Response) {
   }
 
   // 2. Construct payload and publish to external service
-  const domain = createFQDN(applicationAlias, 'us-east-2');
   const payload = {
     event_type: 'custom_event',
     client_payload: {
@@ -211,9 +210,9 @@ export async function deployVersion(req: Request, res: Response) {
     replicas,
     replicaMemory,
     deploymentModel,
-    applicationName,
     releaseChannel,
     applicationAlias,
+    domain,
   } = req.body;
 
   const version = await versionService.getVersionById(versionId);
@@ -254,7 +253,7 @@ export async function deployVersion(req: Request, res: Response) {
         organizationID: userSettings.orgId,
         subOrganizationID: userSettings.subOrgId || '',
         version: version.name,
-        domain: applicationName || applicationAlias,
+        domain,
         tables: transformedJson.tables,
       },
     },

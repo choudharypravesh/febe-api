@@ -61,6 +61,7 @@ export const Version = {
     projectId: IdSchema,
     projectName: z.string(),
     applicationAlias: z.string().trim().min(1).max(100),
+    domain: z.literal('api.febecloud.com'),
     schemaJson: z.string(),
     transformedJson: z
       .record(z.string(), z.any())
@@ -82,6 +83,7 @@ export const Version = {
     releaseChannel: z.enum(['lts', 'stable', 'edge']).default('lts'),
     applicationName: z.string().trim().min(1).max(255).optional(),
     applicationAlias: z.string().trim().min(1).max(100),
+    domain: z.literal('api.febecloud.com'),
   }),
 
   Update: z.object({
